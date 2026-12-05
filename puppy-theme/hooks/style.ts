@@ -15,7 +15,7 @@ import type { Hex, Palette } from './palette'
 // Only the person's messages take them: Claude's replies already draw in
 // text-primary, and a bg-assistant-message turns each reply into a padded
 // bubble, out of line with the tool rows. In dark mode the chat panel behind
-// them is the card (#232321) with either wall, so a card-colored note left only
+// them is the card with either wall, so a card-colored note left only
 // its tape showing; the note is one grey step up instead (`raised`, makeColors'
 // gray-800, the step the prompt box takes).
 export const messageColors = (p: Palette, raised: Hex): Record<'light' | 'dark', ThemeColorInputs> => ({
@@ -26,8 +26,10 @@ export const messageColors = (p: Palette, raised: Hex): Record<'light' | 'dark',
 // Raw colors used in both modes. When the words are under 3:1 on any color of a
 // sliced drawing, the app lays the rule's backgroundColor (here the card) under
 // the words alone, so they stay readable. Tape holds 3:1 in every palette and
-// mode; the bookmark holds it with baibai's words and falls under with eye care's
-// softer ones (one raw color can't do both). tests/look.test.tsx checks them.
+// mode; the bookmark falls under 3:1 with the words of both palettes since the
+// brand's softer text (12/5), so it always gets the card under its words (one
+// raw color can't hold 3:1 with both the dark and the light text any more).
+// tests/look.test.tsx checks them.
 export const TAPE = '#9b98916b' // grey tape, 42% over the card; never orange
 export const BOOKMARK = '#6d7a89' // slate blue, the look's accent family
 export const PAPER_SHADOW = '#00000024'

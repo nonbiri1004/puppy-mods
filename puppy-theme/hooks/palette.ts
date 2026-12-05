@@ -1,6 +1,8 @@
 // The look's colors: two palettes, each in a light and a dark mode.
 //
 // baibai: the brand's six page colors, exactly as baibai-brand gives them.
+// The brand's orange rows (accent, accent-text, on-accent) are left out: this
+// theme keeps the night sky's grey-blue accent (the user's pick, T206 12/5).
 // eyecare: worked out from those six by deriveEyeCare below, never a hex set
 // of its own. When the brand colors change, baibai-brand changes first and
 // both palettes follow; nothing here changes a brand color.
@@ -12,19 +14,21 @@ import { dark, light, night, type PageColors } from './brand-colors'
 export const PALETTE_NAMES: readonly PaletteName[] = ['baibai', 'eyecare']
 
 export type Hex = `#${string}`
+const SIX = ['wall', 'card', 'line', 'edge', 'text', 'muted'] as const
 /** The six page colors of one mode: wall, card, line, edge, text, muted. */
-export type Six = { readonly [K in keyof PageColors]: Hex }
+export type Six = { readonly [K in (typeof SIX)[number]]: Hex }
 export type Palette = { light: Six; dark: Six }
 
-export const BRAND: Palette = { light, dark }
+const six = (m: PageColors): Six => Object.fromEntries(SIX.map(k => [k, m[k]])) as Six
+export const BRAND: Palette = { light: six(light), dark: six(dark) }
 
 // Seeds: makeColors keeps each hue and sets the lightness itself. All come
-// from the brand or the puppy family; none is orange (in the brand, orange is
-// the puppy's headphones alone). accent: the night sky's grey-blue nebula;
-// success and warning: STYLE.md's --ok and --listen; danger: a brick red
-// kept well away from the headphones' hue; pro: the dusk sky's grey violet.
-// The dusk sky's grey violet, at the bottom of the dusk sky and the seed of pro.
-// Not a brand color: worked out between the brand's charcoal and the night blue.
+// from the brand or the puppy family; none is orange (the brand orange,
+// #f08a3c, is for the brand's pages; this theme keeps the grey-blue, 12/5).
+// accent: the night sky's grey-blue nebula; success and warning: STYLE.md's
+// --ok and --listen; danger: a brick red kept well away from the orange's hue;
+// pro: the dusk sky's grey violet (at the bottom of the dusk sky; not a brand
+// color, worked out between the brand's charcoal and the night blue).
 export const DUSK_VIOLET = '#7a7488'
 
 export const ROLES = {
@@ -39,10 +43,10 @@ export const ROLES = {
 export const EYE_CARE = {
   /** light mode: added to R, G, B of wall, card, line and edge alike (warmer, a little deeper) */
   lightShift: [-3, -6, -12] as const,
-  /** light mode: text-primary on the wall, as a contrast ratio (the brand's is 12.4) */
-  lightText: 10.5,
-  /** dark mode: text-primary on the wall (the brand's is 14.0); the charcoal itself stays */
-  darkText: 11,
+  /** light mode: text-primary on the wall, as a contrast ratio (the brand's is 10.5 since 12/5, was 12.4) */
+  lightText: 9.5,
+  /** dark mode: text-primary on the wall (the brand's is 11.0 since 12/5, was 14.0); the charcoal itself stays */
+  darkText: 10.5,
   /** both modes: the least text-muted may have on the surface that is hardest for it */
   mutedMin: 4.6,
 }

@@ -29,7 +29,7 @@ export type Weather = 'clear' | 'rain'
 export const periodOf = (hour: number): Period =>
   hour >= 5 && hour < 7 ? 'dawn' : hour >= 7 && hour < 17 ? 'day' : hour >= 17 && hour < 19 ? 'dusk' : 'night'
 
-// Sky colors, top to bottom. None is orange: in the brand that is the puppy's headphones alone.
+// Sky colors, top to bottom. None is orange: the brand orange stays out of this theme (12/5).
 // The clear night is the brand's night screen; the rest are worked out around it,
 // warm at night like the brand's charcoal.
 const SKY: Record<Weather, Record<Period, readonly [string, string]>> = {
@@ -218,8 +218,8 @@ const sky = (l: Layout, period: Period, weather: Weather): string => {
 export const drawScene = (palette: PaletteName = 'baibai', period: Period = 'night', weather: Weather = 'clear'): string => {
   const { light: l, dark: d } = paletteFor(palette)
   // The middle panel is see-through over the sky, so it shows this wall. In dark
-  // mode the plain wall's middle panel is the card (#232321), and the charcoal
-  // wall (#191917) read far darker there; so the dark sky wall is the card too.
+  // mode the plain wall's middle panel is the card, and the charcoal
+  // wall read far darker there; so the dark sky wall is the card too.
   // In light mode the wall stays the brand's paper grey.
   const slim = sky(SLIM, period, weather).replace('<svg ', '<svg x="210" y="88" ')
   const wide = sky(WIDE, period, weather).replace('<svg ', '<svg x="221" y="98" ')
