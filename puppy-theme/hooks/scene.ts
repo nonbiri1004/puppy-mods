@@ -29,7 +29,7 @@ export type Weather = 'clear' | 'rain'
 export const periodOf = (hour: number): Period =>
   hour >= 5 && hour < 7 ? 'dawn' : hour >= 7 && hour < 17 ? 'day' : hour >= 17 && hour < 19 ? 'dusk' : 'night'
 
-// Sky colors, top to bottom. None is orange: in the brand that is the puppy's headphones alone.
+// Sky colors, top to bottom. None is orange: the brand orange stays out of this theme (12/5).
 // The clear night is the brand's night screen; the rest are worked out around it,
 // warm at night like the brand's charcoal.
 const SKY: Record<Weather, Record<Period, readonly [string, string]>> = {

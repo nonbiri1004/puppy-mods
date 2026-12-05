@@ -114,7 +114,7 @@ test('the git status colors come from the look: no orange, and 4.5:1 on the card
 
 test('the colors carry no orange: the brand orange is for its pages, this theme keeps the grey-blue', () => {
   const all = JSON.stringify([BRAND, deriveEyeCare(BRAND), ROLES]).toLowerCase()
-  expect(all).not.toMatch(/#f08a3c|#e07b35|#d65d0e|#fe8019|#af3a03/)
+  expect(all).not.toMatch(/#f08a3c|#a45306|#332219|#e07b35|#d65d0e|#fe8019|#af3a03/)
 })
 
 test('each message style keeps its words at 3:1 on every color it draws', () => {
@@ -138,7 +138,9 @@ test('each message style keeps its words at 3:1 on every color it draws', () => 
   for (const name of PALETTE_NAMES) {
     for (const mode of ['light', 'dark'] as const) {
       const inputs = lookColors(name).colors.inputs?.[mode] as Record<string, string>
-      expect(contrast(rgb(inputs['text-user-message']!), rgb(inputs['bg-user-message']!))).toBeGreaterThanOrEqual(4.5)
+      const words = rgb(inputs['text-user-message']!)
+      expect(contrast(words, rgb(BOOKMARK))).toBeLessThan(3) // why the background is needed (style.ts)
+      expect(contrast(words, rgb(inputs['bg-user-message']!))).toBeGreaterThanOrEqual(4.5)
     }
   }
   // every raw color a drawing uses is one of the checked ones

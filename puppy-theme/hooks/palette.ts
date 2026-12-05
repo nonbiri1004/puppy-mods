@@ -23,12 +23,12 @@ const six = (m: PageColors): Six => Object.fromEntries(SIX.map(k => [k, m[k]])) 
 export const BRAND: Palette = { light: six(light), dark: six(dark) }
 
 // Seeds: makeColors keeps each hue and sets the lightness itself. All come
-// from the brand or the puppy family; none is orange (the brand's orange,
-// #f08a3c, is for its pages; this theme keeps the grey-blue, T206 12/5). accent: the night sky's grey-blue nebula;
-// success and warning: STYLE.md's --ok and --listen; danger: a brick red
-// kept well away from the headphones' hue; pro: the dusk sky's grey violet.
-// The dusk sky's grey violet, at the bottom of the dusk sky and the seed of pro.
-// Not a brand color: worked out between the brand's charcoal and the night blue.
+// from the brand or the puppy family; none is orange (the brand orange,
+// #f08a3c, is for the brand's pages; this theme keeps the grey-blue, 12/5).
+// accent: the night sky's grey-blue nebula; success and warning: STYLE.md's
+// --ok and --listen; danger: a brick red kept well away from the orange's hue;
+// pro: the dusk sky's grey violet (at the bottom of the dusk sky; not a brand
+// color, worked out between the brand's charcoal and the night blue).
 export const DUSK_VIOLET = '#7a7488'
 
 export const ROLES = {
