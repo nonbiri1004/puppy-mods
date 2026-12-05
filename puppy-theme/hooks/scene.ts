@@ -218,8 +218,8 @@ const sky = (l: Layout, period: Period, weather: Weather): string => {
 export const drawScene = (palette: PaletteName = 'baibai', period: Period = 'night', weather: Weather = 'clear'): string => {
   const { light: l, dark: d } = paletteFor(palette)
   // The middle panel is see-through over the sky, so it shows this wall. In dark
-  // mode the plain wall's middle panel is the card (#232321), and the charcoal
-  // wall (#191917) read far darker there; so the dark sky wall is the card too.
+  // mode the plain wall's middle panel is the card, and the charcoal
+  // wall read far darker there; so the dark sky wall is the card too.
   // In light mode the wall stays the brand's paper grey.
   const slim = sky(SLIM, period, weather).replace('<svg ', '<svg x="210" y="88" ')
   const wide = sky(WIDE, period, weather).replace('<svg ', '<svg x="221" y="98" ')

@@ -52,13 +52,13 @@ How every puppy mod looks, so they feel like one family. `puppy-status` is the r
 - No node graph for a straight line of steps: a row of text says the same in less room.
 - Emoji (⏰, ✓…) keep their own colors; they are not our drawings. The greys-only rule is for icons we draw.
 - Small icons are 14×14 pixel drawings in greys only, like lofipuppy.app's `PixelIcon`; the terminal shows a text mark in their place.
-- Warm greys, light by day and dark by night with `prefers-color-scheme`. The palette: `--card` #f8f7f4 / #232321, `--line` #dcdad4 / #353431, `--text` #2a2926 / #e7e5e0, `--muted` #6d6a64 / #9b9891, and the soft `--ok` #7f9a72 / #86a078, `--listen` #c2a768 / #bfa66a, `--reject` #b98276 / #b07e73 (light / dark; it was in puppy-console 0.12's `hooks/draw.ts`).
+- Warm greys, light by day and dark by night with `prefers-color-scheme`. The palette is baibai-brand's (synced into `puppy-theme/hooks/brand-colors.ts`; warmer since 12/5): `--card` #f5f2ed / #292623, `--line` #d9d5ce / #36322e, `--text` #36322e / #d5d2cc, `--muted` #6d6761 / #9d9992, and the soft `--ok` #7f9a72 / #86a078, `--listen` #c2a768 / #bfa66a, `--reject` #b98276 / #b07e73 (light / dark; it was in puppy-console 0.12's `hooks/draw.ts`).
 - Pixel art keeps `shape-rendering="crispEdges"`.
 - The puppy's drawing comes from baibai-brand (generated, see `brand.lock.json`). Never draw or edit the puppy by hand here.
-- These mods are coding tools: the puppy keeps you company like a mascot beside you. It wears **no headphones** here; its prop is a small laptop. It types at the laptop (`typing0..5`), sits when idle and sleeps when nothing is going on. All frames come from baibai-brand's `puppy-svg.ts` (bare frames only).
+- These mods are coding tools: the puppy keeps you company like a mascot beside you. It wears **no headphones** (since 12/5 the puppy wears none anywhere); its prop is a small laptop. It types at the laptop (`typing0..5`), sits when idle and sleeps when nothing is going on. All frames come from baibai-brand's `puppy-svg.ts` (bare frames only).
 - Where the surface has no `Svg` (the terminal), draw the same puppy from baibai-brand's `puppy-blocks.ts`: block characters, two pixels to a character, the way Claude Code draws its mascot. 34 columns × 13 rows, one still frame per mood (`typing0`, `sit`, `sleep0`). Its runs carry the puppy's own hex colors: the one place a `Text` may use hex, since the brand fixes those colors.
 - Never a text face (`•ᴥ•` and the like) and never a smaller puppy: a scaled-down puppy is a new drawing. If 13 rows don't fit, leave the puppy out.
-- Our own drawings use no orange (the orange is only for headphones, which these mods don't draw).
+- Our own drawings use no orange. Since 12/5 the brand has one orange (`#f08a3c`) for one spot per screen on its own pages; these mods keep their grey-blue accent instead (the owner's pick), so the orange stays out.
 - Motion is slow and small (a blink, breathing, floating notes). Nothing flashes.
 
 ## Words
