@@ -15,7 +15,7 @@ deleted “buy a new lamp”                  undo
 ▸ deleted 14
 ```
 
-on the desktop, the puppy moves beside the header: sitting and blinking while to-dos are open, sleeping when none are open. in the terminal, it is a still puppy in block characters, 34 columns × 13 rows, above the header. it is left out when the pane is shorter than 26 rows or narrower than 34 columns.
+on the desktop, the puppy moves beside the header: sitting and blinking while to-dos are open, sleeping when none are open. in the terminal, it is the terminal puppy (seen from the front) in block characters, 16 columns × 7 rows, above the header, edged in a soft shade on a light theme. it is left out when the pane is shorter than 14 rows or narrower than 16 columns.
 
 it looks like the other puppy mods: warm greys, quiet cards ([style](../STYLE.md)).
 

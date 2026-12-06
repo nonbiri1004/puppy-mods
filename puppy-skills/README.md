@@ -2,7 +2,7 @@
 
 a quiet pane that lists the claude code skills you have, where each one works, and the slash commands your mods add.
 
-type `/my-kit` (`/my-skills`, its old name, still works; `/skills` is claude code's own). on the desktop the puppy moves at the top, typing at its little laptop. in the terminal, it is a still puppy in block characters, 34 columns × 13 rows, above the header. it is left out when the pane is shorter than 26 rows or narrower than 34 columns. the pane only reads files and the app's command list: it never runs a skill or a command and never shows what is running (that is `puppy-status`'s job).
+type `/my-kit` (`/my-skills`, its old name, still works; `/skills` is claude code's own). on the desktop the puppy moves at the top, typing at its little laptop. in the terminal, it is the terminal puppy (seen from the front) in block characters, 16 columns × 7 rows, above the header, edged in a soft shade on a light theme. it is left out when the pane is shorter than 14 rows or narrower than 16 columns. the pane only reads files and the app's command list: it never runs a skill or a command and never shows what is running (that is `puppy-status`'s job).
 
 ```
 4 skills · 2 mods · looked 10:02            refresh

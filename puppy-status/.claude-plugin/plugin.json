@@ -1,6 +1,6 @@
 {
   "name": "puppy-status",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "a status pane: the conversations that wait for you, the pipelines that need a look, one row for each other conversation, your rate limits and who holds codex, your scheduled jobs, and the finished conversations you may archive",
   "types": "./types/index.d.ts",
   "author": {

@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, FsEntry, Register, RenderChildren, Timer } from 'claude-code'
 
 import type { Conversation, PipelineAlarm, Problem, Schedule, Snapshot, Usage } from '../types'
-import { cut, MASCOT_SCALE, mascot, PUPPY_COLUMNS, PUPPY_MIN_ROWS, stillBlocks } from './draw'
+import { cut, groundOf, MASCOT_SCALE, mascot, PUPPY_COLUMNS, PUPPY_MIN_ROWS, stillBlocks } from './draw'
 import type { Mood } from './draw'
 import {
   ago, APP_SESSIONS, cleanPrompt, firstSentence, folderName, groupKeys, idle, isBrief, isSideChatTitle, isWrapUp, KEEP_WAITING_MS, nameOf, OLD_SESSIONS, oneLine,
@@ -16,7 +16,7 @@ const PANE = 'puppy-status'
 const REFRESH_MS = 60_000
 // a card's rows before "▸ 還有 N 個"
 const MAX_ROWS = 5
-// The terminal pane asks for this many rows: the 13-row puppy and the list fit.
+// The terminal pane asks for this many rows: the 7-row puppy and the list fit.
 const PANE_ROWS = 40
 // $.store key: the old folders' files were copied over (migrate). puppy-sessions kept its own
 // "migrated:console" in its own store; this is a new mod's store, so a new key.
@@ -640,6 +640,8 @@ export const register: Register = (on, options) => {
     // a card's body has 4 fewer columns than the pane: its border and padding
     const cardColumns = Math.max(8, e.props.bodyColumns - 4)
     const hasSvg = !isTerminal && 'Svg' in ui
+    // the block puppy's version for the terminal's background (only read where it is drawn)
+    const ground = hasSvg ? 'dark' : groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined))
     const since = (c: Conversation) => waited(now - Date.parse(c.updated))
     const fit = (text: string, room: number) => (isTerminal ? cut(text, Math.max(8, room)) : text)
 
@@ -793,8 +795,8 @@ export const register: Register = (on, options) => {
       : !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
         ? (
           <Box key="puppy" flexDirection="column">
-            {stillBlocks(mood).map((runs, i) => (
-              // a blank row is one space: an empty Text takes no row, and the puppy must keep all 13
+            {stillBlocks(mood, ground).map((runs, i) => (
+              // a blank row is one space: an empty Text takes no row, and the puppy must keep all 7
               <Text key={`puppy-${i}`}>
                 {runs.length ? runs.map(([text, fg, bg]) => <Text color={fg ?? undefined} backgroundColor={bg ?? undefined}>{text}</Text>) : ' '}
               </Text>

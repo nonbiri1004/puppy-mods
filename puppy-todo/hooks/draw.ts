@@ -1,7 +1,7 @@
 // Bare puppy frames come from baibai-brand (puppy.ts, generated).
 import { sit, sitBlink, sleep0, sleep1 } from './puppy'
-import { sit as blockSit, sleep0 as blockSleep0 } from './puppy-blocks'
-import type { BlockRun } from './puppy-blocks'
+import { onDark, onLight } from './puppy-blocks'
+import type { BlockFrames, BlockRun } from './puppy-blocks'
 
 export type Mood = 'sitting' | 'sleeping'
 const MOODS: Record<Mood, { frames: string[]; seconds: number }> = {
@@ -32,6 +32,13 @@ export function mascot(mood: Mood): string {
   )
 }
 
-// One unscaled still frame on surfaces without Svg.
-const STILLS: Record<Mood, BlockRun[][]> = { sitting: blockSit, sleeping: blockSleep0 }
-export const stillBlocks = (mood: Mood): BlockRun[][] => STILLS[mood]
+// One unscaled still frame on surfaces without Svg: the terminal puppy, baibai-brand's front puppy
+// for terminals (16 columns × 7 rows).
+// The terminal puppy is drawn two ways (baibai-brand's terminal puppy): as it is on a dark
+// terminal, and with its fur edged inside the outline on a light one, where the cream fur would
+// melt into the background. Which one, from the Claude Code theme's name: a name that starts with
+// "light" is light; any other (dark, a custom theme, none) draws the puppy as it is.
+export type Ground = 'dark' | 'light'
+export const groundOf = (theme: unknown): Ground => (typeof theme === 'string' && theme.startsWith('light') ? 'light' : 'dark')
+const STILLS: Record<Mood, keyof BlockFrames> = { sitting: 'sit', sleeping: 'sleep0' }
+export const stillBlocks = (mood: Mood, ground: Ground): BlockRun[][] => (ground === 'light' ? onLight : onDark)[STILLS[mood]]

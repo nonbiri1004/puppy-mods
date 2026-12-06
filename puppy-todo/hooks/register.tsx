@@ -2,13 +2,13 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Item, View } from '../types'
-import { mascot, stillBlocks } from './draw'
+import { groundOf, mascot, stillBlocks } from './draw'
 import { deleteItem, editText, listOf, newId, parseItem, pin, projectOf, reopen, restoreItem, tick, unpin } from './todo'
 
 const PANE = 'puppy-todo'
-const PUPPY_MIN_ROWS = 26
-// the block frame is 34 columns; narrower, each row wraps and breaks the drawing
-const PUPPY_COLUMNS = 34
+const PUPPY_MIN_ROWS = 14
+// the block frame is 16 columns; narrower, each row wraps and breaks the drawing
+const PUPPY_COLUMNS = 16
 // while the pane is up the list is read again this often, so a change in another window shows
 export const REFRESH_MS = 5_000
 // the folded deleted list shows this many at a time
@@ -299,6 +299,8 @@ export const register: Register = on => {
     const { open, done, deleted } = listOf(v.items, v.at)
     const mood = open.length === 0 ? 'sleeping' : 'sitting'
     const hasSvg = e.surface !== 'terminal' && 'Svg' in ui
+    // the block puppy's version for the terminal's background (only read where it is drawn)
+    const ground = hasSvg ? 'dark' : groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined))
     // the row's buttons always show, dim: hidden until hover they were never found (11/26)
     const shownDeleted = deleted.slice(0, v.deletedShown ?? DELETED_PAGE)
 
@@ -351,9 +353,9 @@ export const register: Register = on => {
       <Box flexDirection="column" gap={1}>
         {!hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS && (
           <Box key="puppy" flexDirection="column">
-            {stillBlocks(mood).map((runs, i) => (
+            {stillBlocks(mood, ground).map((runs, i) => (
               <Text key={`puppy-${i}`}>
-                {/* a blank row is one space: an empty Text takes no row, and the puppy must keep all 13 */}
+                {/* a blank row is one space: an empty Text takes no row, and the puppy must keep all 7 */}
                 {runs.length ? runs.map(([text, fg, bg]) => <Text color={fg ?? undefined} backgroundColor={bg ?? undefined}>{text}</Text>) : ' '}
               </Text>
             ))}
