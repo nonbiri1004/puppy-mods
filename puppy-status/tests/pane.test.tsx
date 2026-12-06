@@ -256,20 +256,37 @@ test('nothing waits: the puppy and one sentence; it types while a conversation r
   await ui.unmount()
 })
 
-test('the terminal puppy shows only when the pane has 26 rows and 34 columns', async ($, on) => {
+test('the terminal puppy shows only when the pane has 14 rows and 16 columns', async ($, on) => {
   world(on)
   const ui = await open($, 'terminal')
-  for (const [bodyRows, isShown] of [[25, false], [26, true]] as const) {
+  for (const [bodyRows, isShown] of [[13, false], [14, true]] as const) {
     await ui.redraw(rows(bodyRows))
     expect(Boolean(await ui.find({ key: 'puppy' }))).toBe(isShown)
   }
   await ui.redraw(rows(40))
   const rowTexts = ((await ui.find({ key: 'puppy' }))?.children ?? []).map(textOf)
-  expect(rowTexts).toHaveLength(13)
+  expect(rowTexts).toHaveLength(7)
   expect(rowTexts.filter(t => t.length === 0)).toHaveLength(0)
-  await ui.redraw(rows(40, 33))
+  await ui.redraw(rows(40, 15))
   expect(await ui.find({ key: 'puppy' })).toBeFalsy()
   await ui.unmount()
+})
+
+test('a light theme edges the terminal puppy in the fur shade; a dark one draws it as it is', async ($, on) => {
+  world(on)
+  // every color the puppy's rows use
+  const colorsIn = (node: unknown): string[] => {
+    const n = node as { props?: { color?: unknown }; children?: unknown[] }
+    return [...(typeof n?.props?.color === 'string' ? [n.props.color] : []), ...(n?.children ?? []).flatMap(colorsIn)]
+  }
+  let theme = ''
+  on('settings.read', () => ({ value: { theme } }))
+  for (const [name, isEdged] of [['light', true], ['light-daltonized', true], ['dark', false], ['dark-ansi', false]] as const) {
+    theme = name
+    const ui = await open($, 'terminal')
+    expect(colorsIn(await ui.find({ key: 'puppy' })).includes('#dcc7a8')).toBe(isEdged)
+    await ui.unmount()
+  }
 })
 
 test('no readings yet: Claude says so; no ~/.codex: no Codex line at all', async ($, on) => {

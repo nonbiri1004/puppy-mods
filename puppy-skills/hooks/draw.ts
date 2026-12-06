@@ -1,7 +1,7 @@
 // The puppy at the top of the pane, as an SVG string: the bare puppy (no headphones) typing at
 // its little laptop, keeping you company. Frames come from baibai-brand (puppy.ts, generated).
 import { typing0, typing1, typing2, typing3, typing4, typing5 } from './puppy'
-import { typing0 as blockTyping0 } from './puppy-blocks'
+import { onDark, onLight } from './puppy-blocks'
 import type { BlockRun } from './puppy-blocks'
 
 const FRAMES = [typing0, typing1, typing2, typing3, typing4, typing5]
@@ -30,5 +30,14 @@ export function typingPuppy(): string {
   )
 }
 
-// One unscaled still frame on surfaces without Svg.
-export const stillBlocks = (): BlockRun[][] => blockTyping0
+// One unscaled still frame on surfaces without Svg: the terminal puppy, baibai-brand's front puppy
+// for terminals (16 columns × 7 rows).
+// The terminal puppy is drawn two ways (baibai-brand's terminal puppy): as it is on a dark
+// terminal, and with its fur edged inside the outline on a light one, where the cream fur would
+// melt into the background. Which one, from the Claude Code theme's name: a name that starts with
+// "light" is light; any other draws the puppy as it is: dark ones, a custom theme, none, and
+// "auto" too (it follows the terminal, and a mod can't see which way: on a light terminal the
+// puppy is then drawn as it is, as before).
+export type Ground = 'dark' | 'light'
+export const groundOf = (theme: unknown): Ground => (typeof theme === 'string' && theme.startsWith('light') ? 'light' : 'dark')
+export const stillBlocks = (ground: Ground): BlockRun[][] => (ground === 'light' ? onLight : onDark).typing0

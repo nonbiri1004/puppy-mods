@@ -2,16 +2,16 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, FsEntry, Register } from 'claude-code'
 
 import type { Mod, Skill, View, Where } from '../types'
-import { stillBlocks, typingPuppy } from './draw'
+import { groundOf, stillBlocks, typingPuppy } from './draw'
 import { bodyOf, cardsOf, cut, firstSentence, modsOf, parseSkill, usesOf, whenOf } from './skills'
 import type { Card, Task } from './skills'
 
 const PANE = 'puppy-skills'
 // /my-kit since it lists mods too; /my-skills, its old name, still opens it (/skills is the app's own)
 const OLD_COMMAND = 'my-skills'
-const PUPPY_MIN_ROWS = 26
-// the block frame is 34 columns; narrower, each row wraps and breaks the drawing
-const PUPPY_COLUMNS = 34
+const PUPPY_MIN_ROWS = 14
+// the block frame is 16 columns; narrower, each row wraps and breaks the drawing
+const PUPPY_COLUMNS = 16
 // how long a first sentence may run (Latin columns; a CJK character is two) where rows wrap
 const SENTENCE = 110
 
@@ -200,6 +200,13 @@ function clock(at: number): string {
 }
 
 export const register: Register = on => {
+  // A theme change (/theme) redraws the pane, so the block puppy takes the new theme's version.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const set = await next(e)
+    $.ui.invalidate('ui.render')
+    return set
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'my-kit', description: 'see which skills and mods you have and where each one works' })
     await $.command.register({ name: OLD_COMMAND, description: 'the old name of /my-kit' })
@@ -287,13 +294,17 @@ export const register: Register = on => {
     const drawSkillCard = (card: Card) => drawCard(card.key, card.title, card.scope, card.skills.map(drawSkill))
     const drawMod = (m: Mod) => drawRow(m.id, `/${m.name}`, m.description, '', m.plugin ? [`from ${m.plugin}`] : [])
 
+    // The block puppy (no Svg) needs room for all its rows; the theme, for its version, is read only then.
+    const showsBlocks = !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+    const ground = showsBlocks ? groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined)) : 'dark'
+
     return (
       <Box flexDirection="column" gap={1}>
-        {!hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS && (
+        {showsBlocks && (
           <Box key="puppy" flexDirection="column">
-            {stillBlocks().map((runs, i) => (
+            {stillBlocks(ground).map((runs, i) => (
               <Text key={`puppy-${i}`}>
-                {/* a blank row is one space: an empty Text takes no row, and the puppy must keep all 13 */}
+                {/* a blank row is one space: an empty Text takes no row, and the puppy must keep all 7 */}
                 {runs.length ? runs.map(([text, fg, bg]) => <Text color={fg ?? undefined} backgroundColor={bg ?? undefined}>{text}</Text>) : ' '}
               </Text>
             ))}

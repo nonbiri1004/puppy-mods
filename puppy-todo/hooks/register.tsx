@@ -2,13 +2,13 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Item, View } from '../types'
-import { mascot, stillBlocks } from './draw'
+import { groundOf, mascot, stillBlocks } from './draw'
 import { deleteItem, editText, listOf, newId, parseItem, pin, projectOf, reopen, restoreItem, tick, unpin } from './todo'
 
 const PANE = 'puppy-todo'
-const PUPPY_MIN_ROWS = 26
-// the block frame is 34 columns; narrower, each row wraps and breaks the drawing
-const PUPPY_COLUMNS = 34
+const PUPPY_MIN_ROWS = 14
+// the block frame is 16 columns; narrower, each row wraps and breaks the drawing
+const PUPPY_COLUMNS = 16
 // while the pane is up the list is read again this often, so a change in another window shows
 export const REFRESH_MS = 5_000
 // the folded deleted list shows this many at a time
@@ -248,6 +248,13 @@ function startReading($: EngineInterface): void {
 }
 
 export const register: Register = on => {
+  // A theme change (/theme) redraws the pane, so the block puppy takes the new theme's version.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const set = await next(e)
+    $.ui.invalidate('ui.render')
+    return set
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'todo',
@@ -347,13 +354,17 @@ export const register: Register = on => {
       )
     }
 
+    // The block puppy (no Svg) needs room for all its rows; the theme, for its version, is read only then.
+    const showsBlocks = !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+    const ground = showsBlocks ? groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined)) : 'dark'
+
     return (
       <Box flexDirection="column" gap={1}>
-        {!hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS && (
+        {showsBlocks && (
           <Box key="puppy" flexDirection="column">
-            {stillBlocks(mood).map((runs, i) => (
+            {stillBlocks(mood, ground).map((runs, i) => (
               <Text key={`puppy-${i}`}>
-                {/* a blank row is one space: an empty Text takes no row, and the puppy must keep all 13 */}
+                {/* a blank row is one space: an empty Text takes no row, and the puppy must keep all 7 */}
                 {runs.length ? runs.map(([text, fg, bg]) => <Text color={fg ?? undefined} backgroundColor={bg ?? undefined}>{text}</Text>) : ' '}
               </Text>
             ))}

@@ -1,14 +1,14 @@
 {
   "_about": "Which baibai-brand version this repo's generated files come from. Written by baibai-brand `npm run sync`; do not edit.",
   "source": "nonbiri1004/baibai-brand",
-  "commit": "304bc7c6a530ebe36fa0adde0701029a116cef28",
+  "commit": "67d58b737f36528bfeb1e18813c21c1fbd28df1b",
   "files": {
     "puppy-status/hooks/puppy.ts": "sha256:a59ad57e04419cc0c8c3900841a6eca2435dc435575fc9f85de683cc456be337",
     "puppy-skills/hooks/puppy.ts": "sha256:a59ad57e04419cc0c8c3900841a6eca2435dc435575fc9f85de683cc456be337",
     "puppy-todo/hooks/puppy.ts": "sha256:a59ad57e04419cc0c8c3900841a6eca2435dc435575fc9f85de683cc456be337",
-    "puppy-status/hooks/puppy-blocks.ts": "sha256:41d3cefa1bc0d257dbb34794b8e731c7449dd2af31508449fdf5820b5f4b3614",
-    "puppy-skills/hooks/puppy-blocks.ts": "sha256:41d3cefa1bc0d257dbb34794b8e731c7449dd2af31508449fdf5820b5f4b3614",
-    "puppy-todo/hooks/puppy-blocks.ts": "sha256:41d3cefa1bc0d257dbb34794b8e731c7449dd2af31508449fdf5820b5f4b3614",
+    "puppy-status/hooks/puppy-blocks.ts": "sha256:e084075a7bf369828cc8024803978e30cbef07572a76c30de4a8fb672cbce768",
+    "puppy-skills/hooks/puppy-blocks.ts": "sha256:e084075a7bf369828cc8024803978e30cbef07572a76c30de4a8fb672cbce768",
+    "puppy-todo/hooks/puppy-blocks.ts": "sha256:e084075a7bf369828cc8024803978e30cbef07572a76c30de4a8fb672cbce768",
     "puppy-theme/hooks/brand-colors.ts": "sha256:0e227f6ca89410510013ec463a2fa6bfc68a0af07ddbb37fe241c375a04c6da3"
   }
 }

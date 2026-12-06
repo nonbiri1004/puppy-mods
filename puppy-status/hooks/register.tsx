@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, FsEntry, Register, RenderChildren, Timer } from 'claude-code'
 
 import type { Conversation, PipelineAlarm, Problem, Schedule, Snapshot, Usage } from '../types'
-import { cut, MASCOT_SCALE, mascot, PUPPY_COLUMNS, PUPPY_MIN_ROWS, stillBlocks } from './draw'
+import { cut, groundOf, MASCOT_SCALE, mascot, PUPPY_COLUMNS, PUPPY_MIN_ROWS, stillBlocks } from './draw'
 import type { Mood } from './draw'
 import {
   ago, APP_SESSIONS, cleanPrompt, firstSentence, folderName, groupKeys, idle, isBrief, isSideChatTitle, isWrapUp, KEEP_WAITING_MS, nameOf, OLD_SESSIONS, oneLine,
@@ -16,7 +16,7 @@ const PANE = 'puppy-status'
 const REFRESH_MS = 60_000
 // a card's rows before "▸ 還有 N 個"
 const MAX_ROWS = 5
-// The terminal pane asks for this many rows: the 13-row puppy and the list fit.
+// The terminal pane asks for this many rows: the 7-row puppy and the list fit.
 const PANE_ROWS = 40
 // $.store key: the old folders' files were copied over (migrate). puppy-sessions kept its own
 // "migrated:console" in its own store; this is a new mod's store, so a new key.
@@ -512,6 +512,13 @@ export const register: Register = (on, options) => {
     paused: String(options.paused ?? ''),
   }
 
+  // A theme change (/theme) redraws the pane, so the block puppy takes the new theme's version.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const set = await next(e)
+    $.ui.invalidate('ui.render')
+    return set
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'my-status', description: '打開狀態：等你回話的對話、出問題的產線、每個對話、額度、排程、可以清的' })
     const started = await next(e)
@@ -788,13 +795,16 @@ export const register: Register = (on, options) => {
 
     // The puppy types while a conversation is running, else sleeps: it shows only when nothing waits.
     const mood: Mood = listed.some(c => shownState(c, now) === 'running') ? 'typing' : 'sleeping'
+    // The block puppy (no Svg) needs room for all its rows; the theme, for its version, is read only then.
+    const showsBlocks = !hasSvg && !waitingCard && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+    const ground = showsBlocks ? groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined)) : 'dark'
     const puppy = hasSvg && 'Svg' in ui
       ? <ui.Svg source={mascot(mood)} alt={`白白${mood === 'typing' ? '在打筆電' : '在睡覺'}`} width={34 * MASCOT_SCALE} height={26 * MASCOT_SCALE} isInteractive />
-      : !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+      : showsBlocks
         ? (
           <Box key="puppy" flexDirection="column">
-            {stillBlocks(mood).map((runs, i) => (
-              // a blank row is one space: an empty Text takes no row, and the puppy must keep all 13
+            {stillBlocks(mood, ground).map((runs, i) => (
+              // a blank row is one space: an empty Text takes no row, and the puppy must keep all 7
               <Text key={`puppy-${i}`}>
                 {runs.length ? runs.map(([text, fg, bg]) => <Text color={fg ?? undefined} backgroundColor={bg ?? undefined}>{text}</Text>) : ' '}
               </Text>
