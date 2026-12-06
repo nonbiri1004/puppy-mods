@@ -512,6 +512,13 @@ export const register: Register = (on, options) => {
     paused: String(options.paused ?? ''),
   }
 
+  // A theme change (/theme) redraws the pane, so the block puppy takes the new theme's version.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const set = await next(e)
+    $.ui.invalidate('ui.render')
+    return set
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'my-status', description: '打開狀態：等你回話的對話、出問題的產線、每個對話、額度、排程、可以清的' })
     const started = await next(e)
@@ -640,8 +647,6 @@ export const register: Register = (on, options) => {
     // a card's body has 4 fewer columns than the pane: its border and padding
     const cardColumns = Math.max(8, e.props.bodyColumns - 4)
     const hasSvg = !isTerminal && 'Svg' in ui
-    // the block puppy's version for the terminal's background (only read where it is drawn)
-    const ground = hasSvg ? 'dark' : groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined))
     const since = (c: Conversation) => waited(now - Date.parse(c.updated))
     const fit = (text: string, room: number) => (isTerminal ? cut(text, Math.max(8, room)) : text)
 
@@ -790,9 +795,12 @@ export const register: Register = (on, options) => {
 
     // The puppy types while a conversation is running, else sleeps: it shows only when nothing waits.
     const mood: Mood = listed.some(c => shownState(c, now) === 'running') ? 'typing' : 'sleeping'
+    // The block puppy (no Svg) needs room for all its rows; the theme, for its version, is read only then.
+    const showsBlocks = !hasSvg && !waitingCard && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+    const ground = showsBlocks ? groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined)) : 'dark'
     const puppy = hasSvg && 'Svg' in ui
       ? <ui.Svg source={mascot(mood)} alt={`白白${mood === 'typing' ? '在打筆電' : '在睡覺'}`} width={34 * MASCOT_SCALE} height={26 * MASCOT_SCALE} isInteractive />
-      : !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+      : showsBlocks
         ? (
           <Box key="puppy" flexDirection="column">
             {stillBlocks(mood, ground).map((runs, i) => (

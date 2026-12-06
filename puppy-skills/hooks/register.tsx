@@ -200,6 +200,13 @@ function clock(at: number): string {
 }
 
 export const register: Register = on => {
+  // A theme change (/theme) redraws the pane, so the block puppy takes the new theme's version.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const set = await next(e)
+    $.ui.invalidate('ui.render')
+    return set
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'my-kit', description: 'see which skills and mods you have and where each one works' })
     await $.command.register({ name: OLD_COMMAND, description: 'the old name of /my-kit' })
@@ -218,8 +225,6 @@ export const register: Register = on => {
       return <Text dimColor>loading…</Text>
     }
     const hasSvg = e.surface !== 'terminal' && 'Svg' in ui
-    // the block puppy's version for the terminal's background (only read where it is drawn)
-    const ground = hasSvg ? 'dark' : groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined))
     // the terminal: one line per skill, cut to the card (the pane less border and padding).
     // elsewhere a row may wrap, but a long first sentence still stops at SENTENCE columns
     const cols = e.surface === 'terminal' ? Math.max(10, e.props.bodyColumns - 4) : SENTENCE
@@ -289,9 +294,13 @@ export const register: Register = on => {
     const drawSkillCard = (card: Card) => drawCard(card.key, card.title, card.scope, card.skills.map(drawSkill))
     const drawMod = (m: Mod) => drawRow(m.id, `/${m.name}`, m.description, '', m.plugin ? [`from ${m.plugin}`] : [])
 
+    // The block puppy (no Svg) needs room for all its rows; the theme, for its version, is read only then.
+    const showsBlocks = !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+    const ground = showsBlocks ? groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined)) : 'dark'
+
     return (
       <Box flexDirection="column" gap={1}>
-        {!hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS && (
+        {showsBlocks && (
           <Box key="puppy" flexDirection="column">
             {stillBlocks(ground).map((runs, i) => (
               <Text key={`puppy-${i}`}>

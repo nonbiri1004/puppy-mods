@@ -37,7 +37,9 @@ export function mascot(mood: Mood): string {
 // The terminal puppy is drawn two ways (baibai-brand's terminal puppy): as it is on a dark
 // terminal, and with its fur edged inside the outline on a light one, where the cream fur would
 // melt into the background. Which one, from the Claude Code theme's name: a name that starts with
-// "light" is light; any other (dark, a custom theme, none) draws the puppy as it is.
+// "light" is light; any other draws the puppy as it is: dark ones, a custom theme, none, and
+// "auto" too (it follows the terminal, and a mod can't see which way: on a light terminal the
+// puppy is then drawn as it is, as before).
 export type Ground = 'dark' | 'light'
 export const groundOf = (theme: unknown): Ground => (typeof theme === 'string' && theme.startsWith('light') ? 'light' : 'dark')
 const STILLS: Record<Mood, keyof BlockFrames> = { sitting: 'sit', sleeping: 'sleep0' }

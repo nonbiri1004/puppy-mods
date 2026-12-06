@@ -248,6 +248,13 @@ function startReading($: EngineInterface): void {
 }
 
 export const register: Register = on => {
+  // A theme change (/theme) redraws the pane, so the block puppy takes the new theme's version.
+  on('config.set', { key: 'theme' }, async ($, e, next) => {
+    const set = await next(e)
+    $.ui.invalidate('ui.render')
+    return set
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'todo',
@@ -299,8 +306,6 @@ export const register: Register = on => {
     const { open, done, deleted } = listOf(v.items, v.at)
     const mood = open.length === 0 ? 'sleeping' : 'sitting'
     const hasSvg = e.surface !== 'terminal' && 'Svg' in ui
-    // the block puppy's version for the terminal's background (only read where it is drawn)
-    const ground = hasSvg ? 'dark' : groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined))
     // the row's buttons always show, dim: hidden until hover they were never found (11/26)
     const shownDeleted = deleted.slice(0, v.deletedShown ?? DELETED_PAGE)
 
@@ -349,9 +354,13 @@ export const register: Register = on => {
       )
     }
 
+    // The block puppy (no Svg) needs room for all its rows; the theme, for its version, is read only then.
+    const showsBlocks = !hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS
+    const ground = showsBlocks ? groundOf(await $.settings.read({ key: 'theme' }).catch(() => undefined)) : 'dark'
+
     return (
       <Box flexDirection="column" gap={1}>
-        {!hasSvg && e.props.scroll.bodyRows >= PUPPY_MIN_ROWS && e.props.bodyColumns >= PUPPY_COLUMNS && (
+        {showsBlocks && (
           <Box key="puppy" flexDirection="column">
             {stillBlocks(mood, ground).map((runs, i) => (
               <Text key={`puppy-${i}`}>
