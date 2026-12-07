@@ -1,11 +1,9 @@
-// the seven moments the desktop app plays a theme's cue
-export type CueName = 'send' | 'tool' | 'compact' | 'done' | 'ask' | 'error' | 'click'
+// the moments the desktop app plays a theme's cue that this look uses (the app's
+// seventh, a click on the backdrop, has no backdrop to click here)
+export type CueName = 'send' | 'tool' | 'compact' | 'done' | 'ask' | 'error'
 
-// baibai: the brand's own warm greys; eyecare: worked out from them, softer text and a warmer light-mode wall
-export type PaletteName = 'baibai' | 'eyecare'
-
-// sky: the framed sky on the wall, following the time of day; plain: the wall color alone
-export type Wall = 'sky' | 'plain'
+// baibai: the brand's own warm greys; app: the app's own colors, with the puppy's messages and sounds
+export type PaletteName = 'baibai' | 'app'
 
 // how your messages are drawn: pixel card with a tail, taped paper note, card with a bookmark strip,
 // or the app's own rows
@@ -19,9 +17,6 @@ export type Prefs = {
   // false: the app's own look, the picks below kept for later
   on: boolean
   colors: PaletteName
-  wall: Wall
-  // frosted glass on the panels over the framed sky; off lets the sky show through clear
-  glass: boolean
   // the message style; 'app' keeps the app's own rows
   messages: MessageStyle
   // which set of sounds plays

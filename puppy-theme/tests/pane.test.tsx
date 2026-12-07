@@ -49,19 +49,22 @@ const engine = (on: Parameters<TestBody>[1], stored: unknown) => {
 }
 
 test('a session starts in what the pane kept', async ($, on) => {
-  const { sets, logs } = engine(on, { wall: 'plain', messages: 'tape', cues: { tool: false } })
+  const { sets, logs } = engine(on, { colors: 'app', messages: 'tape', cues: { tool: false } })
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   expect(sets).toHaveLength(1)
+  expect(sets[0]).not.toHaveProperty('colors')
   expect(sets[0]?.backdrop).toBeUndefined()
   expect(Object.keys(sets[0]?.sound?.cues ?? {})).not.toContain('tool')
   expect(sets[0]?.style?.UserMessage).toHaveLength(2)
   expect(logs).toEqual([])
 })
 
-test('with nothing kept, a session starts with the default look (a day sky at noon)', async ($, on) => {
+test('with nothing kept, a session starts with the default look: brand colors, the pixel card, no backdrop', async ($, on) => {
   const { sets } = engine(on, undefined)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  expect(sets[0]?.backdrop).toMatchObject({ scene: 'puppy-sky-baibai-day-clear' })
+  expect(sets[0]).toHaveProperty('colors')
+  expect(sets[0]?.style).toBeDefined()
+  expect(sets[0]?.backdrop).toBeUndefined()
 })
 
 test('a theme not drawn yet writes to the debug log only, not the chat', async ($, on) => {
@@ -82,7 +85,7 @@ test('a theme not drawn yet writes to the debug log only, not the chat', async (
   expect(notDrawn[0]?.to).toBe('debug')
 })
 
-test('a build that refuses style or sound still gets colors and the backdrop', async ($, on) => {
+test('a build that refuses style or sound still gets colors', async ($, on) => {
   const sets: Record<string, unknown>[] = []
   const logs: unknown[] = []
   on('store.get', () => ({ value: undefined }))
@@ -105,8 +108,31 @@ test('a build that refuses style or sound still gets colors and the backdrop', a
   expect(sets).toHaveLength(1)
   expect(sets[0]).toHaveProperty('colors')
   expect(sets[0]).not.toHaveProperty('style')
-  expect(sets[0]).toHaveProperty('backdrop')
   expect(JSON.stringify(logs)).toContain('colors only')
+})
+
+test("with the app's own colors, a build that refuses style or sound wears none of the look and says so", async ($, on) => {
+  const sets: Record<string, unknown>[] = []
+  const logs: unknown[] = []
+  on('store.get', () => ({ value: { colors: 'app' } }))
+  on('ui.log', (_, e) => {
+    logs.push(e)
+    return { value: undefined }
+  })
+  on('theme.set', (_, e) => {
+    if ('sound' in e) {
+      throw new Error('sound is not taken here')
+    }
+    sets.push(e)
+    return { value: { isDrawn: true as const, requestId: 'test' } }
+  })
+  on('clock.every', () => ({ deny: 'no timers in tests' }))
+  on('command.register', () => ({ value: { command: 'look' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  // the app refuses an empty theme, so nothing is set; the failure is noted and tried again
+  expect(sets).toEqual([])
+  expect(JSON.stringify(logs)).toContain("the look didn't go on")
 })
 
 for (const surface of ['terminal', 'desktop'] as const) {
@@ -114,18 +140,21 @@ for (const surface of ['terminal', 'desktop'] as const) {
     const { store, sets } = engine(on, undefined)
     await $.session.start({ cwd: '/', surface, isInteractive: true })
     const ui = await $.ui.mount({ ...PANE, surface })
-    for (const card of ['card-reset', 'card-colors', 'card-wall', 'card-messages', 'card-sounds']) {
+    for (const card of ['card-reset', 'card-colors', 'card-messages', 'card-sounds']) {
       expect(await ui.find({ key: card })).toBeTruthy()
     }
+    // the framed sky and its glass are gone (12/7)
+    expect(await ui.find({ key: 'card-wall' })).toBeFalsy()
+    expect(await ui.find({ key: 'card-glass' })).toBeFalsy()
     const note = await ui.find({ type: 'Text', text: /desktop app|this computer/ })
     expect(note?.text).toMatch(surface === 'terminal' ? /desktop app/ : /this computer/)
 
-    await ui.press({ key: 'colors-eyecare' })
-    await ui.press({ key: 'glass-frosted' })
-    expect(sets.at(-1)?.backdrop).toMatchObject({ glass: { blur: 2, opacity: 0.05 } })
-    await ui.press({ key: 'glass-clear' })
-    expect(sets.at(-1)?.backdrop).toMatchObject({ glass: { blur: 0, opacity: 0.05 } })
-    await ui.press({ key: 'wall-plain' })
+    await ui.press({ key: 'colors-app' })
+    expect(sets.at(-1)).not.toHaveProperty('colors')
+    expect(sets.at(-1)?.style).toBeDefined()
+    await ui.press({ key: 'colors-baibai' })
+    expect(sets.at(-1)).toHaveProperty('colors')
+    await ui.press({ key: 'colors-app' })
     await ui.press({ key: 'messages-bookmark' })
     expect(sets.at(-1)?.style?.UserMessage).toMatchObject({ paddingY: 12 })
     await ui.press({ key: 'messages-app' })
@@ -133,25 +162,23 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await ui.press({ key: 'sounds-rain' })
 
     expect(store.get('prefs')).toMatchObject({
-      colors: 'eyecare',
-      wall: 'plain',
-      glass: false,
+      colors: 'app',
       messages: 'app',
       sounds: 'rain',
       cues: { tool: false, send: true },
     })
     const last = sets.at(-1)
-    expect(last?.backdrop).toBeUndefined()
+    expect(last).not.toHaveProperty('colors')
     expect(last?.style).toBeUndefined()
     expect(Object.keys(last?.sound?.cues ?? {})).not.toContain('tool')
-    expect((await ui.find({ type: 'Text', text: /6 of 7/ }))?.text).toBe('rain · 6 of 7')
+    expect((await ui.find({ type: 'Text', text: /5 of 6/ }))?.text).toBe('rain · 5 of 6')
     expect(last?.sound?.cues?.send?.layers[0]).toMatchObject({ notes: ['E5', 'A5'] })
     await ui.unmount()
   })
 }
 
 test('the look turns off to the app\'s own and back, and reset brings the defaults', async ($, on) => {
-  const { store, sets, clears } = engine(on, { wall: 'plain', messages: 'app', sounds: 'chip' })
+  const { store, sets, clears } = engine(on, { colors: 'app', messages: 'app', sounds: 'chip' })
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ key: 'card-reset' })).toBeTruthy()
@@ -160,11 +187,12 @@ test('the look turns off to the app\'s own and back, and reset brings the defaul
   await ui.press({ key: 'on' })
   expect(clears()).toBe(1)
   expect(sets.length).toBe(before)
-  expect(store.get('prefs')).toMatchObject({ on: false, wall: 'plain', sounds: 'chip' })
+  expect(store.get('prefs')).toMatchObject({ on: false, colors: 'app', sounds: 'chip' })
 
   await ui.press({ key: 'reset' })
-  expect(store.get('prefs')).toMatchObject({ on: true, colors: 'baibai', wall: 'sky', glass: false, messages: 'pixel', sounds: 'lofi' })
-  expect(sets.at(-1)?.backdrop).toMatchObject({ scene: 'puppy-sky-baibai-day-clear' })
+  expect(store.get('prefs')).toMatchObject({ on: true, colors: 'baibai', messages: 'pixel', sounds: 'lofi' })
+  expect(sets.at(-1)).toHaveProperty('colors')
+  expect(sets.at(-1)?.style).toBeDefined()
   await ui.unmount()
 })
 
@@ -175,7 +203,7 @@ test('a session that kept the look off starts with no theme, and clears no other
   expect(clears()).toBe(0)
 })
 
-test('an open session takes picks another session stored, and the sky follows the hour', async ($, on) => {
+test('an open session takes picks another session stored, and nothing follows the hour', async ($, on) => {
   const clock = mock.clock(on, { now: new Date(2026, 10, 24, 16, 59, 50).getTime() })
   const store = new Map<string, unknown>()
   const sets: ThemeSetArgs[] = []
@@ -192,7 +220,6 @@ test('an open session takes picks another session stored, and the sky follows th
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   expect(sets).toHaveLength(1)
-  expect(sets[0]?.backdrop).toMatchObject({ scene: 'puppy-sky-baibai-day-clear' })
 
   // nothing changed: no new look
   await clock.advance(5_000)
@@ -204,9 +231,9 @@ test('an open session takes picks another session stored, and the sky follows th
   expect(sets).toHaveLength(2)
   expect(sets[1]?.style?.UserMessage).toMatchObject({ paddingY: 12 })
 
-  // 17:00 is dusk
+  // 17:00 passes: with no sky, the look stays as it is
   await clock.advance(5_000)
-  expect(sets.at(-1)?.backdrop).toMatchObject({ scene: 'puppy-sky-baibai-dusk-clear' })
+  expect(sets).toHaveLength(2)
 })
 
 // An engine with a clock that moves only when the test says, for the watch.
@@ -253,7 +280,7 @@ const watched = (on: Parameters<TestBody>[1], stored: unknown, at: Date, extra: 
   return { clock, store, sets, clears: () => clears }
 }
 
-test('with the look off, the hour crossing wears nothing and clears nothing', async ($, on) => {
+test('with the look off, the watch wears nothing and clears nothing', async ($, on) => {
   const { clock, sets, clears } = watched(on, { on: false }, new Date(2026, 10, 24, 16, 59, 50))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await clock.advance(15_000)
@@ -261,8 +288,8 @@ test('with the look off, the hour crossing wears nothing and clears nothing', as
   expect(clears()).toBe(0)
 })
 
-test('with the plain wall, the hour crossing wears nothing new', async ($, on) => {
-  const { clock, sets } = watched(on, { wall: 'plain' }, new Date(2026, 10, 24, 16, 59, 50))
+test('the hour crossing wears nothing new', async ($, on) => {
+  const { clock, sets } = watched(on, undefined, new Date(2026, 10, 24, 16, 59, 50))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await clock.advance(15_000)
   expect(sets).toHaveLength(1)
@@ -283,10 +310,10 @@ test('a press keeps what another session stored a moment ago', async ($, on) => 
   const { store } = watched(on, undefined, new Date(2026, 10, 24, 12, 0))
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  // another session picks eye care; this one has not seen it yet, then presses a cue
-  store.set('prefs', { ...(store.get('prefs') as object), colors: 'eyecare', font: 'from a newer version' })
+  // another session picks the app's own colors; this one has not seen it yet, then presses a cue
+  store.set('prefs', { ...(store.get('prefs') as object), colors: 'app', font: 'from a newer version' })
   await ui.press({ key: 'cue-tool' })
-  expect(store.get('prefs')).toMatchObject({ colors: 'eyecare', font: 'from a newer version', cues: { tool: false } })
+  expect(store.get('prefs')).toMatchObject({ colors: 'app', font: 'from a newer version', cues: { tool: false } })
   await ui.unmount()
 })
 
@@ -391,9 +418,9 @@ test('with the look off all along, a press during a sync round never clears', as
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   hold = true
-  store.set('prefs', { on: false, colors: 'eyecare' })
+  store.set('prefs', { on: false, colors: 'app' })
   await clock.advance(5_000)
-  await ui.press({ key: 'glass-frosted' })
+  await ui.press({ key: 'messages-tape' })
   release()
   await clock.advance(10_000)
   expect(sets).toHaveLength(0)

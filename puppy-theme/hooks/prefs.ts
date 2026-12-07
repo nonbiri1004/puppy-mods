@@ -1,4 +1,4 @@
-import type { CueName, MessageStyle, PaletteName, Prefs, SoundSet, Wall } from '../types'
+import type { CueName, MessageStyle, PaletteName, Prefs, SoundSet } from '../types'
 
 import { PALETTE_NAMES } from './palette'
 
@@ -8,19 +8,16 @@ import { PALETTE_NAMES } from './palette'
 
 export const STORE_KEY = 'prefs'
 
-export const CUES: readonly CueName[] = ['send', 'tool', 'compact', 'done', 'ask', 'error', 'click']
-export const WALLS: readonly Wall[] = ['sky', 'plain']
+export const CUES: readonly CueName[] = ['send', 'tool', 'compact', 'done', 'ask', 'error']
 export const MESSAGE_STYLES: readonly MessageStyle[] = ['pixel', 'tape', 'bookmark', 'app']
 export const SOUND_SETS: readonly SoundSet[] = ['lofi', 'wood', 'rain', 'chip']
 
 export const DEFAULT_PREFS: Prefs = {
   on: true,
   colors: 'baibai',
-  wall: 'sky',
-  glass: false, // clear: with the sidebar open no words cross the frame, so the sky shows at full color
   messages: 'pixel',
   sounds: 'lofi',
-  cues: { send: true, tool: true, compact: true, done: true, ask: true, error: true, click: true },
+  cues: { send: true, tool: true, compact: true, done: true, ask: true, error: true },
 }
 
 const isSoundSet = (v: unknown): v is SoundSet => typeof v === 'string' && (SOUND_SETS as readonly string[]).includes(v)
@@ -28,11 +25,12 @@ const isMessageStyle = (v: unknown): v is MessageStyle =>
   typeof v === 'string' && (MESSAGE_STYLES as readonly string[]).includes(v)
 const isPalette = (v: unknown): v is PaletteName =>
   typeof v === 'string' && (PALETTE_NAMES as readonly string[]).includes(v)
-const isWall = (v: unknown): v is Wall => typeof v === 'string' && (WALLS as readonly string[]).includes(v)
 
 /**
  * Reads what an earlier version stored, field by field: a field it doesn't
  * know, or a value out of range, falls back to the default, and the rest stay.
+ * (Fields this version dropped, such as the framed sky's wall and glass or the
+ * eyecare palette before 0.1.9, are read past: eyecare comes back as baibai.)
  */
 export const parsePrefs = (raw: unknown): Prefs => {
   const o = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
@@ -40,8 +38,6 @@ export const parsePrefs = (raw: unknown): Prefs => {
   return {
     on: typeof o.on === 'boolean' ? o.on : DEFAULT_PREFS.on,
     colors: isPalette(o.colors) ? o.colors : DEFAULT_PREFS.colors,
-    wall: isWall(o.wall) ? o.wall : DEFAULT_PREFS.wall,
-    glass: typeof o.glass === 'boolean' ? o.glass : DEFAULT_PREFS.glass,
     messages: isMessageStyle(o.messages)
       ? o.messages
       : o.style === false // an earlier build kept an on/off switch
