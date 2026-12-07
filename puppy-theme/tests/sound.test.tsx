@@ -39,7 +39,7 @@ const checkLayer = (l: Record<string, unknown>, where: string) => {
   }
 }
 
-test('every set has all seven cues, a label, and values in range', () => {
+test('every set has all six cues, a label, and values in range', () => {
   for (const set of SOUND_SETS) {
     const s = SOUNDS[set]
     expect(SOUND_LABEL[set].length).toBeGreaterThan(0)
@@ -67,13 +67,5 @@ test('a tool call, which comes often, is the shortest and softest cue of each se
       expect((tool.gain ?? 0.5) <= (other.gain ?? 0.5)).toBe(true)
     }
     expect(tool.release ?? 0.4).toBeLessThanOrEqual(0.1)
-  }
-})
-
-test('the click cue takes no step: its notes are picked by where the wall is clicked', () => {
-  for (const set of SOUND_SETS) {
-    for (const l of SOUNDS[set].cues?.click?.layers ?? []) {
-      expect('step' in l).toBe(false)
-    }
   }
 })

@@ -12,12 +12,13 @@ import type { Hex, Palette } from './palette'
 // edges and middle stretch to fit the message.
 
 // The message colors per mode: named in the style, so it follows light and dark.
+// With the app's own colors the look gives none, and these names take the app's.
 // Only the person's messages take them: Claude's replies already draw in
 // text-primary, and a bg-assistant-message turns each reply into a padded
 // bubble, out of line with the tool rows. In dark mode the chat panel behind
-// them is the card with either wall, so a card-colored note left only
-// its tape showing; the note is one grey step up instead (`raised`, makeColors'
-// gray-800, the step the prompt box takes).
+// them is the card, so a card-colored note left only its tape showing; the
+// note is one grey step up instead (`raised`, makeColors' gray-800, the step
+// the prompt box takes).
 export const messageColors = (p: Palette, raised: Hex): Record<'light' | 'dark', ThemeColorInputs> => ({
   light: { 'bg-user-message': p.light.card, 'text-user-message': p.light.text },
   dark: { 'bg-user-message': raised, 'text-user-message': p.dark.text },

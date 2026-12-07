@@ -54,11 +54,6 @@ const LOFI: ThemeSound = {
     error: {
       layers: [{ wave: 'triangle', notes: ['D4', 'A3'], step: 0.16, gain: 0.25, release: 0.35, filter: { type: 'lowpass', hz: 900 } }],
     },
-    // you clicked the wall: one key, low on the left, high on the right
-    click: {
-      reverb: 0.25,
-      layers: [{ wave: 'bell', notes: ['D4', 'F4', 'G4', 'A4', 'C5', 'D5', 'F5', 'A5'], gain: 0.18, release: 0.8 }],
-    },
   },
 }
 
@@ -81,7 +76,6 @@ const WOOD: ThemeSound = {
     },
     ask: { layers: [{ wave: 'triangle', notes: ['G4', 'D5'], step: 0.12, gain: 0.25, attack: 0.003, release: 0.2, filter: { type: 'lowpass', hz: 2000 } }] },
     error: { layers: [{ wave: 'sine', notes: ['E4', 'C4'], step: 0.15, gain: 0.25, attack: 0.003, release: 0.4, filter: { type: 'lowpass', hz: 800 } }] },
-    click: { layers: [{ wave: 'sine', notes: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'], gain: 0.18, attack: 0.003, release: 0.4 }] },
   },
 }
 
@@ -106,7 +100,6 @@ const RAIN: ThemeSound = {
     },
     ask: { layers: [{ wave: 'sine', notes: ['E4', 'B4'], step: 0.15, glide: 2, gain: 0.26, release: 0.18, filter: { type: 'lowpass', hz: 1500 } }] },
     error: { layers: [{ wave: 'triangle', notes: ['A3', 'E3'], step: 0.18, gain: 0.25, release: 0.4, filter: { type: 'lowpass', hz: 800 } }] },
-    click: { layers: [{ wave: 'sine', notes: ['A4', 'C5', 'E5', 'G5', 'A5', 'C6'], glide: -4, gain: 0.15, release: 0.25 }] },
   },
 }
 
@@ -123,7 +116,6 @@ const CHIP: ThemeSound = {
     done: { layers: [{ wave: 'square', notes: ['C5', 'E5', 'G5', 'C6'], step: 0.07, gain: 0.1, attack: 0.002, release: 0.12, filter: { type: 'lowpass', hz: 3000 } }] },
     ask: { layers: [{ wave: 'square', notes: ['A4', 'A4'], step: 0.12, glide: 5, gain: 0.1, attack: 0.002, release: 0.09, filter: { type: 'lowpass', hz: 2500 } }] },
     error: { layers: [{ wave: 'triangle', notes: ['C4', 'G3'], step: 0.1, gain: 0.2, attack: 0.002, release: 0.2 }] },
-    click: { layers: [{ wave: 'square', notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], gain: 0.08, attack: 0.002, release: 0.1, filter: { type: 'lowpass', hz: 3000 } }] },
   },
 }
 
@@ -132,6 +124,6 @@ export const SOUNDS: Record<SoundSet, ThemeSound> = { lofi: LOFI, wood: WOOD, ra
 export const SOUND_LABEL: Record<SoundSet, string> = {
   lofi: 'lofi room · hum, vinyl, a far-off key',
   wood: 'wood · a fan and a marimba',
-  rain: 'rain · rain on the window, slow piano; the sky rains too',
+  rain: 'rain · rain on the window, slow piano',
   chip: '8-bit · little game sounds',
 }

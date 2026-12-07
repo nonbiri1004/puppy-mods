@@ -1,11 +1,10 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeResult } from 'claude-code'
 
-import type { CueName, MessageStyle, PaletteName, Prefs, Wall } from '../types'
+import type { CueName, MessageStyle, PaletteName, Prefs } from '../types'
 import { baseLook, lookColors, lookFor, unpainted } from './look'
-import { CUES, DEFAULT_PREFS, keepUnknown, MESSAGE_STYLES, parsePrefs, SOUND_SETS, STORE_KEY, WALLS } from './prefs'
+import { CUES, DEFAULT_PREFS, keepUnknown, MESSAGE_STYLES, parsePrefs, SOUND_SETS, STORE_KEY } from './prefs'
 import { PALETTE_NAMES } from './palette'
-import { drawScene, type Period, periodOf, readSceneName } from './scene'
 import { SOUND_LABEL } from './sound'
 
 const PANE = 'look'
@@ -13,9 +12,7 @@ const PANE = 'look'
 // What the pane draws from: the session's copy of what $.store keeps.
 const prefsAtom = atom({ plugin: 'puppy-theme', key: 'prefs' } as const, DEFAULT_PREFS)
 
-const PALETTE_LABEL: Record<PaletteName, string> = { baibai: 'baibai · the brand greys', eyecare: 'eye care · softer text, warmer light paper' }
-const WALL_LABEL: Record<Wall, string> = { sky: 'framed sky', plain: 'plain wall' }
-const GLASS_LABEL = { true: 'frosted · the frame a little soft', false: 'clear · the sky as it is' } as const
+const PALETTE_LABEL: Record<PaletteName, string> = { baibai: 'baibai · the brand greys', app: "the app's own · messages and sounds stay" }
 const MESSAGE_LABEL: Record<MessageStyle, string> = {
   pixel: 'pixel card with a tail',
   tape: 'taped paper notes',
@@ -29,28 +26,26 @@ const CUE_LABEL: Record<CueName, string> = {
   done: 'claude finishes',
   ask: 'something asks you',
   error: 'a turn breaks',
-  click: 'you click the wall',
 }
-
-// The local hour, for the sky's time of day.
-const hourNow = async ($: EngineInterface): Promise<number> => new Date(await $.clock.now()).getHours()
 
 // The "colors only" note shows once a session. The whole look is still tried
 // each time: a failure can be passing, and one that stuck would keep the
 // messages and sounds off until the next session.
 let colorsOnlyNoted = false
-// The palettes whose paint note was shown, so it shows once a palette.
-const noted = new Set<PaletteName>()
+// Whether the brand colors' paint note was shown, so it shows once a session.
+let noted = false
 
 // Puts the look on. The paint check is only a note, so it runs after.
-const wear = async ($: EngineInterface, prefs: Prefs, known?: number): Promise<void> => {
-  const hour = known ?? (await hourNow($))
+const wear = async ($: EngineInterface, prefs: Prefs): Promise<void> => {
   let set: ThemeResult
   try {
-    set = await $.theme.set(lookFor(prefs, hour))
+    set = await $.theme.set(lookFor(prefs))
   } catch (error) {
-    // a failure of the colors too is passed up, and the next try starts over
-    set = await $.theme.set(baseLook(prefs, hour))
+    // a failure of the colors too is passed up, and the next try starts over;
+    // so is any failure with the app's own colors, which leave nothing to fall back to
+    const base = baseLook(prefs)
+    if (base === undefined) throw error
+    set = await $.theme.set(base)
     if (!colorsOnlyNoted) {
       colorsOnlyNoted = true
       $.ui.log(`puppy-theme: style or sound refused, colors only (${String(error)})`)
@@ -62,9 +57,9 @@ const wear = async ($: EngineInterface, prefs: Prefs, known?: number): Promise<v
   if (!set.isDrawn) {
     $.ui.log(`puppy-theme: not drawn (${set.reason})`, { to: 'debug' })
   }
-  const problem = unpainted(lookColors(prefs.colors).problems)
-  if (problem !== undefined && !noted.has(prefs.colors)) {
-    noted.add(prefs.colors)
+  const problem = prefs.colors === 'baibai' ? unpainted(lookColors().problems) : undefined
+  if (problem !== undefined && !noted) {
+    noted = true
     $.ui.log(`puppy-theme: ${problem}`)
   }
 }
@@ -72,9 +67,9 @@ const wear = async ($: EngineInterface, prefs: Prefs, known?: number): Promise<v
 // Takes the look from what this session wore to these picks: on, it wears
 // them; turned off, it clears, and only then (a clear wipes any mod's theme, so
 // it waits for the person's own off, never a session start or a reload).
-const apply = async ($: EngineInterface, prefs: Prefs, was: Prefs | undefined, hour?: number): Promise<void> => {
+const apply = async ($: EngineInterface, prefs: Prefs, was: Prefs | undefined): Promise<void> => {
   if (prefs.on) {
-    await wear($, prefs, hour)
+    await wear($, prefs)
   } else if (was?.on === true) {
     await $.theme.clear()
   }
@@ -107,64 +102,54 @@ const pick = async ($: EngineInterface, change: (p: Prefs) => Prefs): Promise<vo
   }
 }
 
-// The watch: picks made in another session and the time of day; a reload starts a new one.
+// The watch: picks made in another session; a reload starts a new one.
 let watch: { cancel: () => void } | undefined
-let period: Period = 'night'
 const WATCH_MS = 5_000
 
 // One round of the watch. What it wore is kept only once the wear works, so a
 // failed round is tried again on the next.
 const follow = async ($: EngineInterface): Promise<void> => {
   const pressed = presses
-  const [stored, at] = await Promise.all([$.store.get(STORE_KEY), $.clock.now()])
+  const stored = await $.store.get(STORE_KEY)
   if (presses !== pressed) return // the press stored newer picks; the next round reads them
   const picks = parsePrefs(stored)
-  const hour = new Date(at).getHours()
-  const changed = stale !== false || !same(worn, picks)
-  const crossed = periodOf(hour) !== period
-  if (!changed && !crossed) return
-  if (changed) await update($, prefsAtom, () => picks)
+  if (stale === false && same(worn, picks)) return
+  await update($, prefsAtom, () => picks)
   // after a stale wear the look may be on, so an off clears
   const was = stale === 'worn' ? { ...picks, on: true } : worn
-  const applies = changed || (picks.on && picks.wall === 'sky')
-  if (applies) await apply($, picks, was, hour)
+  await apply($, picks, was)
   if (presses !== pressed) {
     // only a wear or clear this round made can stand over the press's
-    if (applies && (picks.on || was?.on === true)) stale = picks.on ? 'worn' : 'cleared'
+    if (picks.on || was?.on === true) stale = picks.on ? 'worn' : 'cleared'
     return
   }
   worn = picks
   stale = false
-  period = periodOf(hour)
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     // Each session shows the app's own look until this runs, so the look goes on
-    // as soon as the picks and the hour are read; the command and the pane's copy
+    // as soon as the picks are read; the command and the pane's copy
     // of the picks are set up alongside, not before. A look that fails to go on
     // is noted, and the watch below still starts and tries again.
     colorsOnlyNoted = false
-    noted.clear()
-    const [kept, now] = await Promise.all([$.store.get(STORE_KEY), $.clock.now()])
-    const prefs = parsePrefs(kept)
-    const hour = new Date(now).getHours()
+    noted = false
+    const prefs = parsePrefs(await $.store.get(STORE_KEY))
     const [isWorn] = await Promise.all([
-      apply($, prefs, undefined, hour).then(
+      apply($, prefs, undefined).then(
         () => true,
         (error: unknown) => {
           $.ui.log(`puppy-theme: the look didn't go on (${String(error)}); trying again in a few seconds`)
           return false
         },
       ),
-      $.command.register({ name: 'look', description: "pick the puppy's colors, wall, glass, messages and sounds" }),
+      $.command.register({ name: 'look', description: "pick the puppy's colors, messages and sounds" }),
       update($, prefsAtom, () => prefs),
     ])
     worn = isWorn ? prefs : undefined
-    period = periodOf(hour)
     // Every few seconds: if another session's /look stored new picks, take them
-    // (each session wears its own look, and the store has no change event); and
-    // if the hour crossed into dawn, day, dusk or night, wear the sky again.
+    // (each session wears its own look, and the store has no change event).
     watch?.cancel()
     watch = $.clock.every(WATCH_MS, () => {
       void follow($).catch((error: unknown) => {
@@ -223,29 +208,10 @@ export const register: Register = on => {
         <Box key="card-colors" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap="xs">
           <Box flexDirection="row" justifyContent="space-between">
             <Text weight="semibold">colors</Text>
-            <Text dimColor>{prefs.colors === 'eyecare' ? 'eye care' : 'baibai'}</Text>
+            <Text dimColor>{prefs.colors === 'app' ? "the app's own" : 'baibai'}</Text>
           </Box>
           {PALETTE_NAMES.map(n =>
             choice(`colors-${n}`, prefs.colors === n, PALETTE_LABEL[n], () => pick($, p => ({ ...p, colors: n }))),
-          )}
-        </Box>
-        <Box key="card-wall" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap="xs">
-          <Box flexDirection="row" justifyContent="space-between">
-            <Text weight="semibold">wall</Text>
-            <Text dimColor>{WALL_LABEL[prefs.wall]}</Text>
-          </Box>
-          {WALLS.map(w => choice(`wall-${w}`, prefs.wall === w, WALL_LABEL[w], () => pick($, p => ({ ...p, wall: w }))))}
-        </Box>
-        <Box key="card-glass" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap="xs">
-          <Box flexDirection="row" justifyContent="space-between">
-            <Text weight="semibold">glass</Text>
-            <Text dimColor>{prefs.glass ? 'frosted' : 'clear'}</Text>
-          </Box>
-          <Text dimColor>{prefs.wall === 'sky' ? 'the panels over the framed sky' : 'shows with the framed sky'}</Text>
-          {([true, false] as const).map(frosted =>
-            choice(`glass-${frosted ? 'frosted' : 'clear'}`, prefs.glass === frosted, GLASS_LABEL[`${frosted}`], () =>
-              pick($, p => ({ ...p, glass: frosted })),
-            ),
           )}
         </Box>
         <Box key="card-messages" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap="xs">
@@ -276,15 +242,5 @@ export const register: Register = on => {
         </Box>
       </Box>
     )
-  })
-
-  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
-    const scene = readSceneName(String(e.props.scene ?? ''))
-    if ((e.surface !== 'desktop' && e.surface !== 'mobile') || scene === undefined) {
-      return next(e)
-    }
-    const { Svg } = $.ui.resolve(e)
-    const alt = scene.weather === 'rain' ? 'a small framed window of rain on the wall' : `a small framed ${scene.period} sky on the wall`
-    return <Svg source={drawScene(scene.palette, scene.period, scene.weather)} alt={alt} />
   })
 }

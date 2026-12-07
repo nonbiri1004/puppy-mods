@@ -15,7 +15,7 @@ each one does one useful thing and stays out of the way. they're free and open; 
 | [puppy-status](puppy-status) | `/my-status`: a pane with what needs you now: the claude conversations that wait for you to answer first (a session is one conversation), the pipelines that need a look (only when one does), one row for each other conversation, your claude and codex rate limits and who holds codex, your scheduled jobs, and the finished conversations you may archive. it was called puppy-sessions, and before that puppy-console ([how to switch](puppy-status/README.md#coming-from-puppy-sessions)) |
 | [puppy-todo](puppy-todo) | `/todo`: your own to-do list in a quiet pane: add, tick, delete. nothing else writes to it, and Claude can't read it |
 | [puppy-skills](puppy-skills) | `/my-kit`: a pane with the skills you have, grouped by where they work (everywhere, one repo, a plugin), with a ⏰ on the ones a scheduled task uses, then the slash commands your mods add (`/my-status`) |
-| [puppy-theme](puppy-theme) | the puppy's look for the desktop app: warm grey colors, a small framed sky that follows the time of day, pixel message cards and four sets of soft sounds. `/look` picks each part |
+| [puppy-theme](puppy-theme) | the puppy's look for the desktop app: warm grey colors or the app's own, pixel message cards and four sets of soft sounds. `/look` picks each part |
 
 they all look the same way: quiet cards, warm greys, lowercase words. the rules are in [STYLE.md](STYLE.md).
 
