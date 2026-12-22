@@ -1,6 +1,6 @@
 {
   "name": "puppy-theme",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "the lofi puppy's look for the desktop app: warm grey colors or the app's own, pixel message cards and soft sounds. /look picks each part",
   "types": "./types/index.d.ts",
   "author": {
