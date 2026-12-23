@@ -9,7 +9,7 @@ lofi puppy 維護的 Claude Code 小 mod，一個 mod 一個資料夾。這個 r
 - 每個 mod 的測試放在 `<mod>/tests/`；開 PR 前先跑 `claude plugin test <mod>` 和 `claude plugin validate <mod>`。
 - mod 有改動時，要調高它 `.claude-plugin/plugin.json` 裡的 `version`。
 - git commit 訊息用英文，動詞開頭。PR 標題和說明用簡單的英文。回覆使用者用繁體中文。
-- **Codex 訂閱 2026-12-23 到期、不續約，不再找它審查、提案或診斷**（審查找誰：projects-map 的 `.claude/skills/review-policy/SKILL.md`）。`AGENTS.md` 是指向這個檔案的連結，留著不動；使用者自己開 Codex 時，它一樣不改這個 repo 的檔案、不開 PR、不 push、不合併（projects-map `decisions/2026-11-30-codex-role.md`）。
+- **Codex 訂閱 2026-12-23 到期、不續約，不再找它審查、提案或診斷**（審查找誰：projects-map 的 `.claude/skills/review-policy/SKILL.md`）。使用者自己開 Codex 時，它一樣不改這個 repo 的檔案、不開 PR、不 push、不合併（projects-map `decisions/2026-11-30-codex-role.md`）。
 
 ## 使用者實際跑的是什麼，以及怎麼試改動
 - 使用者從 GitHub（`nonbiri1004/puppy-mods`，`main` 分支）安裝這些 mod。Claude Code 會在 `~/.claude/plugins/cache/` 留一份副本，所以使用者只會跑到已經 merge 的內容，版本是 `plugin.json` 裡的 `version`。在這個資料夾切換分支，不會改變他們跑的東西。
