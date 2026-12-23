@@ -16,12 +16,12 @@ export const light = {
 
 /** Page colors in dark mode. */
 export const dark = {
-  wall: "#201e1b",
-  card: "#292623",
-  line: "#36322e",
-  edge: "#44403c",
-  text: "#d5d2cc",
-  muted: "#9d9992",
+  wall: "#1d1c1b",
+  card: "#272625",
+  line: "#343230",
+  edge: "#42403e",
+  text: "#d4d2cf",
+  muted: "#9c9a96",
   accent: "#f08a3c",
   accentText: "#f08a3c",
   onAccent: "#332219",
